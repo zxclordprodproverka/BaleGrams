@@ -1,0 +1,3 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import {createHmac} from 'node:crypto';import {verify,generate} from './server.mjs';
+test('numbers',()=>{for(let r=0;r<4;r++)for(let i=0;i<5000;i++)assert.match(generate(r),/^\+\d{1,12}$/)});
+test('signed initData',()=>{let t='test',p=new URLSearchParams({auth_date:String(Math.floor(Date.now()/1000)),user:JSON.stringify({id:123,first_name:'Test'})});let msg=[...p].sort().map(([k,v])=>k+'='+v).join('\n');p.set('hash',createHmac('sha256',createHmac('sha256','WebAppData').update(t).digest()).update(msg).digest('hex'));assert.equal(verify(p.toString(),t).id,123);p.set('user','{"id":6405264671}');assert.throws(()=>verify(p.toString(),t));});
